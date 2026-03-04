@@ -10,4 +10,4 @@ This repository now includes a standalone static website at `index.html`.
 4. The included workflow (`.github/workflows/deploy-pages.yml`) will deploy automatically on pushes to `main` or `master`.
 
 After the workflow completes, your site will be live at:
-- `https://<your-username>.github.io/<your-repo-name>/`
+- `https://iamsumitmandloi02.github.io/iamsumitmandloi02/`
