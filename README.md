@@ -1,16 +1,13 @@
-## Hi there 👋
+## Flutter Testing Mastery — Week 1
 
-<!--
-**iamsumitmandloi02/iamsumitmandloi02** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+This repository now includes a standalone static website at `index.html`.
 
-Here are some ideas to get you started:
+### Publish on GitHub Pages
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+1. Push this branch to GitHub.
+2. Open **Settings → Pages** in the repository.
+3. Under **Build and deployment**, choose **Source: GitHub Actions**.
+4. The included workflow (`.github/workflows/deploy-pages.yml`) will deploy automatically on pushes to `main` or `master`.
+
+After the workflow completes, your site will be live at:
+- `https://<your-username>.github.io/<your-repo-name>/`
