@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flutter Testing Mastery — Week 1</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #16161f;
+    --border: #1e1e2e;
+    --accent: #7c6af7;
+    --accent2: #f7776a;
+    --accent3: #4af7b0;
+    --accent4: #f7d06a;
+    --text: #e8e8f0;
+    --muted: #6b6b80;
+    --code-bg: #0d0d14;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Instrument Serif', Georgia, serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Noise texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.5;
+  }
+
+  .hero {
+    position: relative;
+    padding: 80px 40px 60px;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image: 
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.3;
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(124,106,247,0.12) 0%, transparent 70%);
+    top: -200px;
+    right: -100px;
+    pointer-events: none;
+  }
+
+  .hero-content { position: relative; max-width: 900px; margin: 0 auto; }
+
+  .week-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(124,106,247,0.15);
+    border: 1px solid rgba(124,106,247,0.3);
+    color: var(--accent);
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+
+  .week-badge::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(36px, 6vw, 68px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 20px;
+  }
+
+  h1 .highlight {
+    color: var(--accent);
+    font-style: italic;
+    font-family: 'Instrument Serif', serif;
+  }
+
+  .hero-sub {
+    font-size: 18px;
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: 600px;
+    margin-bottom: 40px;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  .stat-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* Main content */
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 60px 40px;
+    position: relative;
+  }
+
+  /* Truth box */
+  .truth-box {
+    background: linear-gradient(135deg, rgba(247,119,106,0.08), rgba(247,119,106,0.03));
+    border: 1px solid rgba(247,119,106,0.25);
+    border-left: 3px solid var(--accent2);
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin-bottom: 60px;
+  }
+
+  .truth-box .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--accent2);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-bottom: 10px;
+  }
+
+  .truth-box p {
+    font-size: 17px;
+    line-height: 1.7;
+    color: #d0d0e0;
+  }
+
+  .truth-box strong { color: var(--accent2); font-style: italic; }
+
+  /* Section headers */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .section-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  /* Day cards */
+  .days-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 60px;
+  }
+
+  .day-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .day-card:hover { border-color: var(--accent); }
+
+  .day-header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 24px 28px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .day-num-badge {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .day-1 .day-num-badge { background: rgba(124,106,247,0.2); color: var(--accent); }
+  .day-2 .day-num-badge { background: rgba(74,247,176,0.15); color: var(--accent3); }
+  .day-3 .day-num-badge { background: rgba(247,208,106,0.15); color: var(--accent4); }
+  .day-4 .day-num-badge { background: rgba(247,119,106,0.15); color: var(--accent2); }
+  .day-5 .day-num-badge { background: rgba(124,106,247,0.2); color: var(--accent); }
+  .day-6 .day-num-badge { background: rgba(74,247,176,0.15); color: var(--accent3); }
+  .day-7 .day-num-badge { background: rgba(247,208,106,0.15); color: var(--accent4); }
+
+  .day-info { flex: 1; }
+
+  .day-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .day-subtitle {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .day-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+
+  .time-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 3px 10px;
+    border-radius: 100px;
+    color: var(--muted);
+  }
+
+  .difficulty {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .diff-easy { color: var(--accent3); }
+  .diff-medium { color: var(--accent4); }
+  .diff-hard { color: var(--accent2); }
+
+  .chevron {
+    color: var(--muted);
+    font-size: 18px;
+    transition: transform 0.3s;
+    flex-shrink: 0;
+  }
+
+  .day-card.open .chevron { transform: rotate(180deg); }
+
+  .day-body {
+    display: none;
+    padding: 0 28px 28px;
+    border-top: 1px solid var(--border);
+    margin-top: 0;
+  }
+
+  .day-card.open .day-body { display: block; }
+
+  /* Phases inside each day */
+  .phases { margin-top: 24px; display: flex; flex-direction: column; gap: 16px; }
+
+  .phase {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+  }
+
+  .phase-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 10px;
+  }
+
+  .phase-label.setup { color: var(--accent3); }
+  .phase-label.drill { color: var(--accent); }
+  .phase-label.break { color: var(--accent2); }
+  .phase-label.reflect { color: var(--accent4); }
+  .phase-label.anki { color: #a78bfa; }
+
+  .phase h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: var(--text);
+  }
+
+  .phase p, .phase li {
+    font-size: 15px;
+    line-height: 1.7;
+    color: #b0b0c8;
+  }
+
+  .phase ul { padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+
+  /* Code blocks */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin: 14px 0;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #c8c8e0;
+  }
+
+  .kw { color: #7c6af7; }
+  .fn { color: #4af7b0; }
+  .str { color: #f7d06a; }
+  .cm { color: #555570; font-style: italic; }
+  .cls { color: #f7776a; }
+
+  /* Anki cards */
+  .anki-cards {
+    display: grid;
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .anki-card {
+    background: var(--code-bg);
+    border: 1px solid rgba(167,139,250,0.2);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .anki-front {
+    padding: 12px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: #a78bfa;
+    border-bottom: 1px solid rgba(167,139,250,0.1);
+  }
+
+  .anki-front::before { content: '▶ '; opacity: 0.5; }
+
+  .anki-back {
+    padding: 12px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .anki-back::before { content: '✓ '; color: var(--accent3); }
+
+  /* Mastery checklist */
+  .checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #b0b0c8;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .check-item:hover { border-color: var(--accent3); }
+  .check-item.done { border-color: rgba(74,247,176,0.3); background: rgba(74,247,176,0.04); }
+  .check-item.done .check-box { background: var(--accent3); border-color: var(--accent3); color: #000; }
+  .check-item.done span { color: var(--muted); text-decoration: line-through; }
+
+  .check-box {
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid var(--border);
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 12px;
+    transition: all 0.2s;
+    margin-top: 1px;
+  }
+
+  /* Weekly summary */
+  .week-summary {
+    background: linear-gradient(135deg, rgba(124,106,247,0.1), rgba(74,247,176,0.05));
+    border: 1px solid rgba(124,106,247,0.2);
+    border-radius: 16px;
+    padding: 36px;
+    margin-bottom: 60px;
+  }
+
+  .week-summary h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 20px;
+  }
+
+  .testing-pyramid {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    margin: 24px 0;
+  }
+
+  .pyramid-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 12px 20px;
+    text-align: center;
+    transition: transform 0.2s;
+  }
+
+  .pyramid-row:hover { transform: scale(1.02); }
+
+  .p-integration { width: 100%; background: rgba(247,119,106,0.15); color: var(--accent2); border: 1px solid rgba(247,119,106,0.2); }
+  .p-widget { width: 85%; background: rgba(247,208,106,0.12); color: var(--accent4); border: 1px solid rgba(247,208,106,0.2); }
+  .p-unit { width: 70%; background: rgba(74,247,176,0.1); color: var(--accent3); border: 1px solid rgba(74,247,176,0.2); }
+
+  .pyramid-labels {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    margin-top: 16px;
+  }
+
+  .p-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+    flex: 1;
+  }
+
+  /* Progress tracker */
+  .progress-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 60px;
+  }
+
+  .progress-section h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 24px;
+  }
+
+  .progress-bar-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .pb-item { display: flex; flex-direction: column; gap: 6px; }
+
+  .pb-label {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+  }
+
+  .pb-name { color: var(--text); }
+  .pb-pct { color: var(--muted); }
+
+  .pb-track {
+    height: 6px;
+    background: var(--border);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+
+  .pb-fill {
+    height: 100%;
+    border-radius: 100px;
+    transition: width 1s ease;
+  }
+
+  /* Interview questions */
+  .iq-section { margin-top: 60px; }
+
+  .iq-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .iq-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .iq-item:hover { border-color: var(--accent); }
+
+  .iq-q {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .iq-toggle { color: var(--muted); flex-shrink: 0; transition: transform 0.3s; font-size: 14px; }
+  .iq-item.open .iq-toggle { transform: rotate(180deg); }
+
+  .iq-a {
+    display: none;
+    margin-top: 14px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: #a0a0b8;
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+  }
+
+  .iq-item.open .iq-a { display: block; }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    padding: 40px;
+    border-top: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .next-week-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, var(--accent), #5b4fd4);
+    color: white;
+    padding: 14px 28px;
+    border-radius: 100px;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    margin-bottom: 20px;
+    box-shadow: 0 0 40px rgba(124,106,247,0.3);
+    transition: all 0.2s;
+  }
+
+  .next-week-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 50px rgba(124,106,247,0.4); }
+
+  @media (max-width: 600px) {
+    .hero { padding: 50px 20px 40px; }
+    .container { padding: 40px 20px; }
+    .day-header { padding: 18px 20px; }
+    .day-body { padding: 0 20px 20px; }
+    .hero-stats { gap: 20px; }
+    .stat-num { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-content">
+    <div class="week-badge">Week 1 of 12 · Flutter Senior Mastery</div>
+    <h1>Master <span class="highlight">Testing</span><br>Before Everything Else</h1>
+    <p class="hero-sub">You already build features that work. This week you learn to prove they work — and build the instincts that make every senior topic after this click faster.</p>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-num">7</span><span class="stat-label">Days</span></div>
+      <div class="stat"><span class="stat-num">~90</span><span class="stat-label">Min/Day</span></div>
+      <div class="stat"><span class="stat-num">3</span><span class="stat-label">Test Types</span></div>
+      <div class="stat"><span class="stat-num">35+</span><span class="stat-label">Anki Cards</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+
+  <div class="truth-box">
+    <div class="label">⚡ Why Testing First — The Real Reason</div>
+    <p>Testing isn't just about catching bugs. It's a <strong>diagnostic tool for your own understanding.</strong> When you try to write a test for your existing code and can't — because it's too tightly coupled, because it depends on a real API, because the state is buried in a widget — that's not a testing problem. That's a <strong>design problem you didn't know you had.</strong> This week will reveal everything.</p>
+  </div>
+
+  <!-- Testing Pyramid -->
+  <div class="week-summary">
+    <h3>🔺 What You'll Build This Week</h3>
+    <p style="color:var(--muted); font-size:15px; margin-bottom:8px;">You'll cover all three layers, in order of speed and confidence.</p>
+    <div class="testing-pyramid">
+      <div class="pyramid-row p-integration">Integration Tests · Day 6 — Full flows, real device</div>
+      <div class="pyramid-row p-widget">Widget Tests · Day 3-5 — UI behaviour, no network</div>
+      <div class="pyramid-row p-unit">Unit Tests · Day 1-2 — Pure logic, blazing fast</div>
+    </div>
+    <div class="pyramid-labels">
+      <div class="p-label">Slowest<br>Fewest</div>
+      <div class="p-label">Your focus:<br>80% here</div>
+      <div class="p-label">Fastest<br>Most</div>
+    </div>
+  </div>
+
+  <!-- Day Cards -->
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <h2>Day-by-Day Battle Plan</h2>
+  </div>
+
+  <div class="days-grid">
+
+    <!-- DAY 1 -->
+    <div class="day-card day-1">
+      <div class="day-header" onclick="toggleDay(this)">
+        <div class="day-num-badge">D1</div>
+        <div class="day-info">
+          <div class="day-title">Unit Tests — Pure Logic, No Flutter</div>
+          <div class="day-subtitle">Take your existing code. Try to test it. Watch it hurt.</div>
+        </div>
+        <div class="day-meta">
+          <span class="time-tag">90 min</span>
+          <span class="difficulty diff-easy">Warm Up</span>
+        </div>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="day-body">
+        <div class="phases">
+          <div class="phase">
+            <div class="phase-label setup">Setup · 15 min</div>
+            <h4>Pick Your Victim</h4>
+            <p>Open your current production app. Find a class that has business logic — a CartService, AuthBloc, UserRepository, PriceCalculator, anything. This is what you'll test. Add <code>flutter_test</code> to dev_dependencies if not already there. Create <code>test/</code> folder mirroring your <code>lib/</code> structure.</p>
+          </div>
+          <div class="phase">
+            <div class="phase-label drill">Core Drill · 45 min</div>
+            <h4>The "Testability Audit"</h4>
+            <p>Try to write 5 unit tests for your chosen class. For each one, ask:</p>
+            <ul>
+              <li>Can I instantiate this class without the whole app running?</li>
+              <li>Does it depend on a real database/API? (it shouldn't)</li>
+              <li>Can I control its inputs and observe its outputs?</li>
+            </ul>
+            <pre><span class="cm">// Example: What good looks like</span>
+<span class="cm">// lib/services/cart_service.dart</span>
+<span class="kw">class</span> <span class="cls">CartService</span> {
+  <span class="kw">final</span> <span class="cls">CartRepository</span> _repo; <span class="cm">// ← injected, not hardcoded</span>
+  <span class="cls">CartService</span>(<span class="kw">this</span>._repo);
+
+  <span class="fn">double</span> calculateTotal(<span class="cls">List</span>&lt;<span class="cls">CartItem</span>&gt; items) {
+    <span class="kw">return</span> items.fold(0, (sum, item) =&gt; sum + item.price * item.qty);
+  }
+}
+
+<span class="cm">// test/services/cart_service_test.dart</span>
+<span class="kw">void</span> <span class="fn">main</span>() {
+  <span class="fn">group</span>(<span class="str">'CartService'</span>, () {
+    <span class="kw">late</span> <span class="cls">CartService</span> sut; <span class="cm">// sut = system under test</span>
+
+    <span class="fn">setUp</span>(() {
+      sut = <span class="cls">CartService</span>(<span class="cls">FakeCartRepository</span>());
+    });
+
+    <span class="fn">test</span>(<span class="str">'returns 0 for empty cart'</span>, () {
+      <span class="fn">expect</span>(sut.calculateTotal([]), <span class="fn">equals</span>(0.0));
+    });
+
+    <span class="fn">test</span>(<span class="str">'calculates total correctly'</span>, () {
+      <span class="kw">final</span> items = [
+        <span class="cls">CartItem</span>(price: 10, qty: 2),
+        <span class="cls">CartItem</span>(price: 5, qty: 1),
+      ];
+      <span class="fn">expect</span>(sut.calculateTotal(items), <span class="fn">equals</span>(25.0));
+    });
+  });
+}</pre>
+          </div>
+          <div class="phase">
+            <div class="phase-label break">Break It · 20 min</div>
+            <h4>Deliberately Write a Failing Test First (TDD Taste)</h4>
+            <p>Write a test for behaviour that doesn't exist yet. Watch it go red. Then implement the minimum code to make it green. This is TDD — even just tasting it once changes how you think about code forever.</p>
+          </div>
+          <div class="phase">
+            <div class="phase-label anki">Anki Cards · 10 min</div>
+            <h4>Make These 5 Cards Tonight</h4>
+            <div class="anki-cards">
+              <div class="anki-card">
+                <div class="anki-front">What does "sut" stand for and why name it that?</div>
+                <div class="anki-back">System Under Test. Naming it "sut" makes every test self-documenting — you always know what's being tested.</div>
+              </div>
+              <div class="anki-card">
+                <div class="anki-front">A unit test is slow. What's likely wrong?</div>
+                <div class="anki-back">It's probably hitting real I/O — a real database, real API, real file system, or real Flutter engine. Replace with fakes/mocks.</div>
+              </div>
+              <div class="anki-card">
+                <div class="anki-front">What's the difference between a mock and a fake?</div>
+                <div class="anki-back">A fake has real (simplified) behaviour. A mock has no behaviour — you define what it returns per-test with `when()`. Use fakes for most things, mocks when you need to verify interactions.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAY 2 -->
+    <div class="day-card day-2">
+      <div class="day-header" onclick="toggleDay(this)">
+        <div class="day-num-badge">D2</div>
+        <div class="day-info">
+          <div class="day-title">Mocking with Mockito + Testing Async Code</div>
+          <div class="day-subtitle">The hardest part of unit testing in Flutter — done right.</div>
+        </div>
+        <div class="day-meta">
+          <span class="time-tag">90 min</span>
+          <span class="difficulty diff-medium">Medium</span>
+        </div>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="day-body">
+        <div class="phases">
+          <div class="phase">
+            <div class="phase-label setup">Setup · 10 min</div>
+            <h4>Add Mockito</h4>
+            <pre><span class="cm"># pubspec.yaml dev_dependencies</span>
+mockito: ^5.4.4
+build_runner: ^2.4.0
+
+<span class="cm"># Generate mocks</span>
+flutter pub run build_runner build</pre>
+          </div>
+          <div class="phase">
+            <div class="phase-label drill">Core Drill · 50 min</div>
+            <h4>Test Your Repository or API Layer</h4>
+            <p>Pick your UserRepository or equivalent. Mock its dependency (Dio, http, your DB). Write tests for: success case, network error, empty response, malformed data.</p>
+            <pre><span class="cm">// The pattern you'll use for life</span>
+@<span class="cls">GenerateMocks</span>([<span class="cls">UserRepository</span>])
+<span class="kw">void</span> <span class="fn">main</span>() {
+  <span class="kw">late</span> <span class="cls">MockUserRepository</span> mockRepo;
+  <span class="kw">late</span> <span class="cls">UserBloc</span> bloc;
+
+  <span class="fn">setUp</span>(() {
+    mockRepo = <span class="cls">MockUserRepository</span>();
+    bloc = <span class="cls">UserBloc</span>(mockRepo);
+  });
+
+  <span class="fn">test</span>(<span class="str">'emits UserLoaded on success'</span>, () <span class="kw">async</span> {
+    <span class="cm">// Arrange</span>
+    <span class="fn">when</span>(mockRepo.getUser(<span class="str">'1'</span>))
+        .thenAnswer((_) <span class="kw">async</span> =&gt; <span class="cls">User</span>(id: <span class="str">'1'</span>, name: <span class="str">'Alice'</span>));
+
+    <span class="cm">// Act + Assert</span>
+    <span class="fn">await expectLater</span>(
+      bloc.stream,
+      <span class="fn">emitsInOrder</span>([
+        <span class="fn">isA</span>&lt;<span class="cls">UserLoading</span>&gt;(),
+        <span class="fn">isA</span>&lt;<span class="cls">UserLoaded</span>&gt;()
+            .<span class="fn">having</span>((s) =&gt; s.user.name, <span class="str">'name'</span>, <span class="str">'Alice'</span>),
+      ]),
+    );
+
+    <span class="cm">// Verify the interaction happened</span>
+    <span class="fn">verify</span>(mockRepo.getUser(<span class="str">'1'</span>)).<span class="fn">called</span>(1);
+  });
+}</pre>
+          </div>
+          <div class="phase">
+            <div class="phase-label break">The Key Insight · 15 min</div>
+            <h4>Arrange — Act — Assert. Always.</h4>
+            <p>Every test you write for the rest of your career follows this pattern. Arrange your state. Act (trigger behaviour). Assert the outcome. If a test is confusing, it's because one of these three is blurred. Refactor until the three sections are visually obvious.</p>
+          </div>
+          <div class="phase">
+            <div class="phase-label anki">Anki Cards · 15 min</div>
+            <div class="anki-cards">
+              <div class="anki-card">
+                <div class="anki-front">Your mock isn't being used — the real class runs instead. What's wrong?</div>
+                <div class="anki-back">You forgot to run `build_runner` after `@GenerateMocks`, OR you're not injecting the mock via the constructor.</div>
+              </div>
+              <div class="anki-card">
+                <div class="anki-front">What does `verify(mock.method()).called(1)` actually check?</div>
+                <div class="anki-back">That the method was called exactly once. Use this to test side effects — not just return values.</div>
+              </div>
+              <div class="anki-card">
+                <div class="anki-front">Why use `emitsInOrder` instead of just checking final state?</div>
+                <div class="anki-back">Streams emit sequences. Checking only final state misses intermediate states (like the loading state) that affect real UI.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAY 3 -->
+    <div class="day-card day-3">
+      <div class="day-header" onclick="toggleDay(this)">
+        <div class="day-num-badge">D3</div>
+        <div class="day-info">
+          <div class="day-title">Widget Tests — Testing UI Without a Device</div>
+          <div class="day-subtitle">pumpWidget, finder, gesture simulation — all of it.</div>
+        </div>
+        <div class="day-meta">
+          <span class="time-tag">90 min</span>
+          <span class="difficulty diff-medium">Medium</span>
+        </div>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="day-body">
+        <div class="phases">
+          <div class="phase">
+            <div class="phase-label drill">Core Drill · 60 min</div>
+            <h4>Test Your Most Complex Screen</h4>
+            <p>Pick the screen you're most afraid of testing. Pump it. Assert initial state. Simulate a tap. Assert new state. If it fails to pump — your widget has hidden dependencies. That's the lesson.</p>
+            <pre><span class="fn">testWidgets</span>(<span class="str">'login button disabled when fields empty'</span>, (tester) <span class="kw">async</span> {
+  <span class="cm">// Pump the widget tree</span>
+  <span class="kw">await</span> tester.<span class="fn">pumpWidget</span>(
+    <span class="cls">ProviderScope</span>(
+      overrides: [
+        <span class="cm">// Replace real API with fake</span>
+        authRepoProvider.overrideWithValue(<span class="cls">FakeAuthRepo</span>()),
+      ],
+      child: <span class="cls">MaterialApp</span>(home: <span class="cls">LoginScreen</span>()),
+    ),
+  );
+
+  <span class="cm">// Assert initial state</span>
+  <span class="kw">final</span> button = find.<span class="fn">byKey</span>(<span class="cls">Key</span>(<span class="str">'login_button'</span>));
+  <span class="fn">expect</span>(tester.<span class="fn">widget</span>&lt;<span class="cls">ElevatedButton</span>&gt;(button).onPressed, <span class="fn">isNull</span>);
+
+  <span class="cm">// Enter text</span>
+  <span class="kw">await</span> tester.<span class="fn">enterText</span>(find.<span class="fn">byKey</span>(<span class="cls">Key</span>(<span class="str">'email_field'</span>)), <span class="str">'test@email.com'</span>);
+  <span class="kw">await</span> tester.<span class="fn">enterText</span>(find.<span class="fn">byKey</span>(<span class="cls">Key</span>(<span class="str">'password_field'</span>)), <span class="str">'pass123'</span>);
+  <span class="kw">await</span> tester.<span class="fn">pump</span>();
+
+  <span class="cm">// Assert button is now enabled</span>
+  <span class="fn">expect</span>(tester.<span class="fn">widget</span>&lt;<span class="cls">ElevatedButton</span>&gt;(button).onPressed, <span class="fn">isNotNull</span>);
+
+  <span class="cm">// Tap and wait for async work</span>
+  <span class="kw">await</span> tester.<span class="fn">tap</span>(button);
+  <span class="kw">await</span> tester.<span class="fn">pumpAndSettle</span>(); <span class="cm">// waits for all animations + futures</span>
+
+  <span class="cm">// Assert navigation happened</span>
+  <span class="fn">expect</span>(find.<span class="fn">byType</span>(<span class="cls">HomeScreen</span>), <span class="fn">findsOneWidget</span>);
+});</pre>
+          </div>
+          <div class="phase">
+            <div class="phase-label break">The Secret Weapon · 20 min</div>
+            <h4>pump() vs pumpAndSettle() — Know the Difference</h4>
+            <ul>
+              <li><strong>pump()</strong> — runs one frame. Use for synchronous state changes.</li>
+              <li><strong>pump(Duration)</strong> — advances the clock by duration. Use for timers.</li>
+              <li><strong>pumpAndSettle()</strong> — runs frames until nothing changes. Use for animations and async futures. But careful — it times out if animations loop forever.</li>
+            </ul>
+          </div>
+          <div class="phase">
+            <div class="phase-label anki">Anki Cards · 10 min</div>
+            <div class="anki-cards">
+              <div class="anki-card">
+                <div class="anki-front">`pumpAndSettle()` throws a timeout. What's likely wrong?</div>
+                <div class="anki-back">An animation is looping infinitely (like a loading spinner). Use `pump(Duration)` to manually advance time instead, or mock the loading state away.</div>
+              </div>
+              <div class="anki-card">
+                <div class="anki-front">Find a widget by text vs by key — when to use which?</div>
+                <div class="anki-back">Use `find.text()` for quick tests where text won't change. Use `find.byKey()` for stability — UI text changes break find.text() tests. Keys are the contract between test and widget.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAY 4 -->
+    <div class="day-card day-4">
+      <div class="day-header" onclick="toggleDay(this)">
+        <div class="day-num-badge">D4</div>
+        <div class="day-info">
+          <div class="day-title">Golden Tests — Catching Visual Regressions</div>
+          <div class="day-subtitle">The test type most Flutter devs don't know exists.</div>
+        </div>
+        <div class="day-meta">
+          <span class="time-tag">60 min</span>
+          <span class="difficulty diff-easy">Satisfying</span>
+        </div>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="day-body">
+        <div class="phases">
+          <div class="phase">
+            <div class="phase-label drill">Core Drill · 40 min</div>
+            <h4>Create Goldens for Your Design System Components</h4>
+            <p>Your custom Button, Card, EmptyState — anything with visual states. Generate the goldens once. Now every future UI change that breaks them is caught automatically.</p>
+            <pre><span class="fn">testWidgets</span>(<span class="str">'AppButton states'</span>, (tester) <span class="kw">async</span> {
+  <span class="kw">await</span> tester.<span class="fn">pumpWidget</span>(
+    <span class="cls">MaterialApp</span>(
+      theme: <span class="cls">AppTheme</span>.<span class="fn">light</span>(),
+      home: <span class="cls">Scaffold</span>(
+        body: <span class="cls">Column</span>(children: [
+          <span class="cls">AppButton</span>(label: <span class="str">'Primary'</span>, onPressed: () {}),
+          <span class="cls">AppButton</span>(label: <span class="str">'Disabled'</span>),
+          <span class="cls">AppButton</span>(label: <span class="str">'Secondary'</span>, variant: <span class="cls">AppButtonVariant</span>.secondary),
+        ]),
+      ),
+    ),
+  );
+
+  <span class="kw">await</span> <span class="fn">expectLater</span>(
+    find.<span class="fn">byType</span>(<span class="cls">Scaffold</span>),
+    <span class="fn">matchesGoldenFile</span>(<span class="str">'goldens/app_button_states.png'</span>),
+  );
+});
+
+<span class="cm">// Generate:  flutter test --update-goldens</span>
+<span class="cm">// Verify:    flutter test (just this)</span></pre>
+          </div>
+          <div class="phase">
+            <div class="phase-label break">Important Gotcha · 20 min</div>
+            <h4>Goldens Differ Between Mac and Linux CI</h4>
+            <p>Font rendering differs between platforms. If your goldens pass locally but fail in CI, use a consistent rendering approach: run goldens only on Linux, or use the <code>golden_toolkit</code> package which handles multi-device goldens properly. This is a senior-level detail that trips up many devs.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAY 5 -->
+    <div class="day-card day-5">
+      <div class="day-header" onclick="toggleDay(this)">
+        <div class="day-num-badge">D5</div>
+        <div class="day-info">
+          <div class="day-title">Test Your State Management Properly</div>
+          <div class="day-subtitle">Riverpod ProviderContainer — the clean way.</div>
+        </div>
+        <div class="day-meta">
+          <span class="time-tag">90 min</span>
+          <span class="difficulty diff-hard">Hard</span>
+        </div>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="day-body">
+        <div class="phases">
+          <div class="phase">
+            <div class="phase-label drill">Core Drill · 60 min</div>
+            <h4>Test Your Providers in Isolation (No Widget Needed)</h4>
+            <p>Most devs test Riverpod providers through widgets. That's slow and indirect. Use <code>ProviderContainer</code> to test provider logic directly.</p>
+            <pre><span class="fn">test</span>(<span class="str">'userProfileProvider loads correctly'</span>, () <span class="kw">async</span> {
+  <span class="kw">final</span> container = <span class="cls">ProviderContainer</span>(
+    overrides: [
+      <span class="cm">// Swap real API for fake — no mocks needed</span>
+      apiClientProvider.overrideWithValue(<span class="cls">FakeApiClient</span>()),
+    ],
+  );
+
+  <span class="cm">// addTearDown ensures container is disposed even if test fails</span>
+  <span class="fn">addTearDown</span>(container.dispose);
+
+  <span class="cm">// Read the async provider</span>
+  <span class="kw">final</span> profile = <span class="kw">await</span> container.<span class="fn">read</span>(userProfileProvider.future);
+
+  <span class="fn">expect</span>(profile.name, <span class="str">'Test User'</span>);
+  <span class="fn">expect</span>(profile.id, <span class="fn">isNotEmpty</span>);
+});
+
+<span class="fn">test</span>(<span class="str">'invalidating provider triggers re-fetch'</span>, () <span class="kw">async</span> {
+  <span class="kw">int</span> callCount = 0;
+  <span class="kw">final</span> container = <span class="cls">ProviderContainer</span>(
+    overrides: [
+      userProfileProvider.overrideWith((ref) <span class="kw">async</span> {
+        callCount++;
+        <span class="kw">return</span> <span class="cls">UserProfile</span>(id: <span class="str">'1'</span>, name: <span class="str">'Test'</span>);
+      }),
+    ],
+  );
+  <span class="fn">addTearDown</span>(container.dispose);
+
+  <span class="kw">await</span> container.<span class="fn">read</span>(userProfileProvider.future);
+  <span class="fn">expect</span>(callCount, 1);
+
+  container.<span class="fn">invalidate</span>(userProfileProvider);
+  <span class="kw">await</span> container.<span class="fn">read</span>(userProfileProvider.future);
+  <span class="fn">expect</span>(callCount, 2); <span class="cm">// Re-fetched!</span>
+});</pre>
+          </div>
+          <div class="phase">
+            <div class="phase-label anki">Anki Cards · 15 min</div>
+            <div class="anki-cards">
+              <div class="anki-card">
+                <div class="anki-front">Why call `addTearDown(container.dispose)` in every Riverpod test?</div>
+                <div class="anki-back">Without dispose, providers from one test leak into the next. `addTearDown` runs cleanup even if the test throws — like `finally` but for tests.</div>
+              </div>
+              <div class="anki-card">
+                <div class="anki-front">A FutureProvider test passes alone but fails when run with others. Why?</div>
+                <div class="anki-back">Provider state is leaking between tests — you forgot `addTearDown(container.dispose)`, or you're using a global container.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAY 6 -->
+    <div class="day-card day-6">
+      <div class="day-header" onclick="toggleDay(this)">
+        <div class="day-num-badge">D6</div>
+        <div class="day-info">
+          <div class="day-title">Integration Tests — Real App, Real Flow</div>
+          <div class="day-subtitle">Test the thing users actually do. On a real device.</div>
+        </div>
+        <div class="day-meta">
+          <span class="time-tag">90 min</span>
+          <span class="difficulty diff-hard">Hard</span>
+        </div>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="day-body">
+        <div class="phases">
+          <div class="phase">
+            <div class="phase-label setup">Setup · 15 min</div>
+            <h4>Add integration_test package</h4>
+            <pre><span class="cm"># pubspec.yaml dev_dependencies</span>
+integration_test:
+  sdk: flutter
+
+<span class="cm"># Create integration_test/app_test.dart</span></pre>
+          </div>
+          <div class="phase">
+            <div class="phase-label drill">Core Drill · 60 min</div>
+            <h4>Test Your App's Most Critical Flow</h4>
+            <p>Not a fake version — the real app, real navigation, real state. Pick login → home, or onboarding → first action. One test that covers the most important user path.</p>
+            <pre><span class="fn">void</span> <span class="fn">main</span>() {
+  <span class="cls">IntegrationTestWidgetsFlutterBinding</span>.<span class="fn">ensureInitialized</span>();
+
+  <span class="fn">testWidgets</span>(<span class="str">'critical user flow: login to dashboard'</span>, (tester) <span class="kw">async</span> {
+    app.<span class="fn">main</span>(); <span class="cm">// Your real main()</span>
+    <span class="kw">await</span> tester.<span class="fn">pumpAndSettle</span>();
+
+    <span class="cm">// Should start on login</span>
+    <span class="fn">expect</span>(find.<span class="fn">byType</span>(<span class="cls">LoginScreen</span>), <span class="fn">findsOneWidget</span>);
+
+    <span class="kw">await</span> tester.<span class="fn">enterText</span>(
+        find.<span class="fn">byKey</span>(<span class="cls">Key</span>(<span class="str">'email'</span>)), <span class="str">'test@app.com'</span>);
+    <span class="kw">await</span> tester.<span class="fn">enterText</span>(
+        find.<span class="fn">byKey</span>(<span class="cls">Key</span>(<span class="str">'password'</span>)), <span class="str">'testpassword'</span>);
+    <span class="kw">await</span> tester.<span class="fn">tap</span>(find.<span class="fn">byKey</span>(<span class="cls">Key</span>(<span class="str">'login_btn'</span>)));
+    <span class="kw">await</span> tester.<span class="fn">pumpAndSettle</span>(<span class="cls">Duration</span>(seconds: 5));
+
+    <span class="cm">// Should be on dashboard now</span>
+    <span class="fn">expect</span>(find.<span class="fn">byType</span>(<span class="cls">DashboardScreen</span>), <span class="fn">findsOneWidget</span>);
+  });
+}
+
+<span class="cm">// Run on device:</span>
+<span class="cm">// flutter test integration_test/app_test.dart</span></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAY 7 -->
+    <div class="day-card day-7">
+      <div class="day-header" onclick="toggleDay(this)">
+        <div class="day-num-badge">D7</div>
+        <div class="day-info">
+          <div class="day-title">Review Day — Rebuild, Teach, Measure</div>
+          <div class="day-subtitle">The most important day of the week. Don't skip it.</div>
+        </div>
+        <div class="day-meta">
+          <span class="time-tag">90 min</span>
+          <span class="difficulty diff-medium">Consolidation</span>
+        </div>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="day-body">
+        <div class="phases">
+          <div class="phase">
+            <div class="phase-label setup">30 min</div>
+            <h4>Measure Your Coverage</h4>
+            <pre><span class="cm"># Generate coverage report</span>
+flutter test --coverage
+genhtml coverage/lcov.info -o coverage/html
+open coverage/html/index.html
+
+<span class="cm"># Don't aim for 100% — aim for 70-80% on your logic layer</span>
+<span class="cm"># Focus: lib/services/, lib/blocs/, lib/repositories/</span>
+<span class="cm"># Ignore:  lib/generated/, *.g.dart, UI layout code</span></pre>
+          </div>
+          <div class="phase">
+            <div class="phase-label drill">30 min</div>
+            <h4>The Feynman Check — Explain All 3 Test Types</h4>
+            <p>Out loud. No notes. Explain to an imaginary junior dev:</p>
+            <ul>
+              <li>What's a unit test, when do you use it, how do you write one?</li>
+              <li>What's a widget test, what can't it test that integration tests can?</li>
+              <li>What's a golden test, what breaks it, how do you update it?</li>
+            </ul>
+            <p style="margin-top:12px; color: var(--accent2);">The gaps where you stumble → those are your Anki cards for next week's review.</p>
+          </div>
+          <div class="phase">
+            <div class="phase-label reflect">30 min</div>
+            <h4>Rewrite the Ugliest Test You Wrote This Week</h4>
+            <p>You definitely wrote at least one test that's hard to read. Find it. Refactor it. Apply the Arrange-Act-Assert structure cleanly. Give it a better name. A test name should read like a sentence: <em>"displays error message when login fails with wrong password."</em></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Mastery Checklist -->
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <h2>Week 1 Mastery Checklist</h2>
+  </div>
+  <p style="color:var(--muted); margin-bottom:20px; font-size:15px;">Tap each item as you complete it. You've mastered Week 1 when all are green.</p>
+
+  <div class="checklist" id="checklist">
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span>Wrote 5+ unit tests for real production code — not toy examples</span></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span>Used Mockito to mock a dependency and verify it was called correctly</span></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span>Wrote a test that was RED first, then made it GREEN (TDD taste)</span></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span>Pumped a real screen in a widget test and found a hidden dependency</span></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span>Know the difference between pump(), pump(Duration), and pumpAndSettle()</span></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span>Created at least 2 golden files and understand why CI can break them</span></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span>Tested a Riverpod provider using ProviderContainer directly</span></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span>Wrote one integration test that runs on a real device/emulator</span></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span>Generated a coverage report and know what the numbers mean</span></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span>Can explain all 3 test types out loud without notes</span></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><span>Have 20+ Anki cards created and reviewed at least once</span></div>
+  </div>
+
+  <!-- Interview Questions -->
+  <div class="iq-section">
+    <div class="section-header" style="margin-top:60px;">
+      <span class="section-num">03</span>
+      <h2>Senior Interview Questions — Testing</h2>
+    </div>
+    <p style="color:var(--muted); margin-bottom:20px; font-size:15px;">These are the questions that actually get asked. Expand each one and try to answer before reading. Be brutal with yourself.</p>
+
+    <div class="iq-grid">
+      <div class="iq-item" onclick="toggleIQ(this)">
+        <div class="iq-q"><span>"What's the difference between a mock and a stub?"</span><span class="iq-toggle">▾</span></div>
+        <div class="iq-a">A stub returns canned responses — it has no behaviour of its own (e.g., `when(repo.getUser()).thenReturn(user)`). A mock goes further — it also verifies interactions, meaning you can assert that a method was called, how many times, and with what arguments. In Mockito, every mock is also a stub. The distinction matters when you want to verify side effects vs just control return values.</div>
+      </div>
+      <div class="iq-item" onclick="toggleIQ(this)">
+        <div class="iq-q"><span>"Why would you choose a Fake over a Mock?"</span><span class="iq-toggle">▾</span></div>
+        <div class="iq-a">Fakes have real (simplified) implementations — like an in-memory database. They're easier to reason about, don't require setup per-test, and make tests read more naturally. Use mocks when you need to verify specific interactions or when the dependency is too complex to fake. Over-mocking leads to tests that test the mock, not the code.</div>
+      </div>
+      <div class="iq-item" onclick="toggleIQ(this)">
+        <div class="iq-q"><span>"Your widget test passes but integration test fails. What do you investigate?"</span><span class="iq-toggle">▾</span></div>
+        <div class="iq-a">Widget tests run in a fake Flutter environment with no real platform, network, or device state. Integration tests run on a real device. Investigate: real network timing (add proper pumpAndSettle durations), platform permissions not granted, navigation stack differences between test harness and real app, or shared state not being reset between tests.</div>
+      </div>
+      <div class="iq-item" onclick="toggleIQ(this)">
+        <div class="iq-q"><span>"How do you test code that uses DateTime.now()?"</span><span class="iq-toggle">▾</span></div>
+        <div class="iq-a">Inject a clock abstraction — either a `Clock` class with a `now()` method, or a `DateTime Function()` closure. In production, pass `DateTime.now`. In tests, pass a fixed date. This is the broader principle: any time you call a global (DateTime.now, Random, platform APIs), inject it so tests can control it.</div>
+      </div>
+      <div class="iq-item" onclick="toggleIQ(this)">
+        <div class="iq-q"><span>"What's your testing strategy for a new feature at work?"</span><span class="iq-toggle">▾</span></div>
+        <div class="iq-a">Unit tests for all business logic as I write it (not after). Widget tests for the key user interactions and error states. One integration test for the happy path if it's a critical flow. Goldens for any new design system components. I don't aim for 100% coverage — I aim for tests that would catch the bugs most likely to happen and the regressions most likely to cost us.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Next Week Preview -->
+  <div style="margin-top: 60px; text-align: center;">
+    <div class="week-badge" style="margin-bottom: 20px;">Up Next → Week 2</div>
+    <h3 style="font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; margin-bottom: 12px;">Performance & Memory Leaks</h3>
+    <p style="color: var(--muted); font-size: 16px; max-width: 480px; margin: 0 auto 32px;">DevTools, heap snapshots, finding your first real memory leak in your own production app — and fixing it.</p>
+  </div>
+
+</div>
+
+<div class="footer">
+  <p>Flutter Senior Mastery Plan · Week 1 of 12 · Built for developers who already ship, not beginners</p>
+</div>
+
+<script>
+  function toggleDay(header) {
+    const card = header.parentElement;
+    card.classList.toggle('open');
+  }
+
+  function toggleIQ(item) {
+    item.classList.toggle('open');
+  }
+
+  function toggleCheck(item) {
+    item.classList.toggle('done');
+    const box = item.querySelector('.check-box');
+    if (item.classList.contains('done')) {
+      box.textContent = '✓';
+    } else {
+      box.textContent = '';
+    }
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const total = document.querySelectorAll('.check-item').length;
+    const done = document.querySelectorAll('.check-item.done').length;
+    const pct = Math.round((done / total) * 100);
+    // Could add a progress bar here
+  }
+
+  // Auto-open Day 1
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelector('.day-card').classList.add('open');
+  });
+</script>
+
+</body>
+</html>
